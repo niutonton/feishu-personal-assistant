@@ -1,6 +1,6 @@
-# DeepSeek Harness · 飞书与语音扩展
+# 飞书个人助理
 
-基于 DeepSeek Harness 的本地 Agent，包含飞书机器人、多会话管理、语音消息及会议语音接入。
+基于 DeepSeek Harness 的飞书个人助理，支持文字与实时语音交互、多会话管理和后台任务执行，包含语音消息及会议语音接入。
 
 ## 目录
 
@@ -14,7 +14,7 @@
 
 ## 获取与安装依赖
 
-克隆时使用 `git clone --recurse-submodules <本仓库地址>`。已克隆的仓库可以运行 `git submodule update --init --recursive`。
+克隆时使用 `git clone --recurse-submodules https://github.com/niutonton/feishu-personal-assistant.git`。已克隆的仓库可以运行 `git submodule update --init --recursive`。
 
 共享语音模块要求 Node.js 24 或更新版本。运行依赖可以按锁文件安装：
 
