@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <title>牛晓腾的分身 · Agent 工作台</title>
+  <link rel="stylesheet" href="/feishu/workbench.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">N<span>·</span></span>
+      <div>
+        <strong>牛晓腾的分身</strong>
+        <span>Agent 工作台</span>
+      </div>
+    </div>
+    <div class="connection">
+      <span id="connection-dot" class="status-dot pending"></span>
+      <span id="connection-label">正在连接</span>
+      <button id="refresh" class="icon-button" type="button" aria-label="刷新工作台" title="刷新">↻</button>
+    </div>
+  </header>
+
+  <nav class="mobile-tabs" aria-label="工作区">
+    <button id="show-conversation" aria-pressed="true" type="button">对话</button>
+    <button id="show-workspace" aria-pressed="false" type="button">产物与进度 <span id="mobile-count">0</span></button>
+  </nav>
+
+  <main id="workbench" data-mobile-pane="conversation">
+    <section class="conversation pane" aria-labelledby="conversation-title">
+      <div class="pane-heading">
+        <span>对话</span>
+        <span id="session-label" class="muted">当前会话</span>
+      </div>
+      <div id="conversation-scroll" class="conversation-scroll">
+        <div class="conversation-intro">
+          <p class="eyebrow">一起把事情做好</p>
+          <h1 id="conversation-title">正在读取会话</h1>
+        </div>
+        <div id="timeline" class="timeline">
+          <div class="empty-state">正在读取会话记录…</div>
+        </div>
+      </div>
+      <div class="conversation-footer">
+        <button id="jump-latest" type="button" hidden>↓ 回到最新消息</button>
+        <div id="activity" class="activity" role="status">正在连接会话</div>
+        <p>在飞书发消息，或在会议中继续说话</p>
+      </div>
+    </section>
+
+    <div id="pane-divider" class="pane-divider" role="separator" aria-label="调整对话栏宽度"
+      aria-orientation="vertical" aria-valuemin="28" aria-valuemax="55" aria-valuenow="38" tabindex="0"></div>
+
+    <aside class="workspace pane" aria-label="产物与执行过程">
+      <div class="pane-heading">
+        <div class="workspace-tabs" role="tablist" aria-label="产物和执行过程">
+          <button id="artifacts-tab" role="tab" aria-selected="true" aria-controls="artifacts-panel" type="button">
+            产物 <span id="artifact-count" class="count">0</span>
+          </button>
+          <button id="tasks-tab" role="tab" aria-selected="false" aria-controls="tasks-panel" tabindex="-1" type="button">
+            执行过程 <span id="task-count" class="count">0</span>
+          </button>
+        </div>
+        <button id="focus-artifact" class="icon-button" type="button" aria-label="展开产物阅读区" aria-pressed="false" title="展开阅读">⤢</button>
+      </div>
+      <section id="artifacts-panel" class="workspace-panel" role="tabpanel" aria-labelledby="artifacts-tab">
+        <div id="artifact-list" class="artifact-list" aria-label="选择产物"></div>
+        <div id="artifact-empty" class="artifact-empty">
+          <div class="document-symbol" aria-hidden="true"><span></span><span></span><span></span></div>
+          <h2>给结果一个独立的空间</h2>
+          <p>任务结果、长文和代码会出现在这里。<br>一边对话，一边查看完整产物。</p>
+        </div>
+        <div id="artifact-view" class="artifact-view" hidden>
+          <div class="artifact-toolbar">
+            <div class="artifact-heading"><h2 id="artifact-title"></h2><span id="artifact-meta" class="muted"></span></div>
+            <div class="artifact-actions">
+              <button id="copy-artifact" type="button">复制正文</button>
+              <button id="download-artifact" type="button" title="下载 Markdown 文件">下载</button>
+            </div>
+          </div>
+          <div id="artifact-scroll" class="artifact-scroll">
+            <article id="artifact-content" class="markdown artifact-content"></article>
+            <div id="artifact-links" class="artifact-links"></div>
+          </div>
+        </div>
+      </section>
+      <section id="tasks-panel" class="workspace-panel task-panel" role="tabpanel" aria-labelledby="tasks-tab" hidden>
+        <div class="process-intro"><h2>每一步，都有迹可循</h2><p>展开任务查看调用的工具与结果入口。</p></div>
+        <div id="task-list" class="task-list"></div>
+      </section>
+      <div class="workspace-footer">
+        <span id="updated-at">等待同步</span>
+        <span id="action-feedback" role="status"></span>
+      </div>
+    </aside>
+  </main>
+
+  <div id="fatal" class="fatal" role="alert" hidden>
+    <strong>工作台无法打开</strong>
+    <span id="fatal-message">链接无效或已过期，请从飞书重新获取。</span>
+  </div>
+
+  <script type="module" src="/feishu/workbench.mjs?v=8"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+
+: "${FEISHU_AGENT_HOME:?FEISHU_AGENT_HOME is required}"
+: "${AUDIT_CLI_REAL_BIN:?AUDIT_CLI_REAL_BIN is required}"
+: "${FEISHU_AGENT_PLAYWRIGHT_BROWSERS_PATH:?FEISHU_AGENT_PLAYWRIGHT_BROWSERS_PATH is required}"
+
+export HOME="$FEISHU_AGENT_HOME"
+export PLAYWRIGHT_BROWSERS_PATH="$FEISHU_AGENT_PLAYWRIGHT_BROWSERS_PATH"
+exec node "$(dirname "$0")/audit-launcher.cjs" "$@"

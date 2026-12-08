@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN" data-product="feishu">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>牛晓腾的分身 · 语音通话</title><link rel="stylesheet" href="/style.css"></head>
+<body><main>
+  <header><div><div class="eyebrow">牛晓腾的分身</div><h1>边聊，边完成事情。</h1><p>延续飞书里的对话，查到的结果也会回到聊天里。</p></div></header>
+  <section class="call">
+    <div id="orb" class="orb" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3m-4 0h8M5 10v2a7 7 0 0 0 14 0v-2"/><rect x="9" y="2" width="6" height="14" rx="3"/></svg></div>
+    <h2 id="status" role="status">准备通话</h2>
+    <p class="hint">可以聊聊刚才的话题，或让我查文档、看日程。</p>
+    <div class="controls"><button id="call">开始通话</button><button id="mute" class="secondary" disabled>静音</button><button id="stop" class="secondary" disabled>停止播报</button></div>
+    <p class="fine">停止播报或挂断后，后台查询继续，结果会发到飞书。</p>
+    <div id="error" role="alert"></div>
+    <div class="captions"><p><span>你</span><b id="input-caption">等待你开口…</b></p><p><span>助手</span><b id="output-caption">字幕将在这里逐步显示</b></p></div>
+    <div id="stats" class="fine">建议戴耳机通话</div>
+  </section>
+  <div class="columns">
+    <section class="panel"><div class="panel-title"><h2>当前对话</h2><span id="session" class="fine"></span></div><div id="history" class="history"></div>
+      <form id="text-form"><label for="text">也可以输入文字</label><div class="compose"><textarea id="text" rows="2" maxlength="8000" placeholder="继续刚才的话题…" required></textarea><button id="send" type="submit">发送</button></div></form>
+    </section>
+    <section class="panel"><div class="panel-title"><h2>后台任务</h2><span class="badge">只读查询</span></div><p class="fine">支持文档搜索、正文读取和本人日程查询。</p><div id="tasks"></div></section>
+  </div>
+  <footer>要开启全新上下文，请返回飞书选择“新语音通话”。</footer>
+</main><script type="module" src="/app.mjs"></script></body>
+</html>

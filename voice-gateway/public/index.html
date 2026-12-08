@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>与牛晓腾的分身通话</title>
+  <link rel="stylesheet" href="/assets/call.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="avatar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <div>
+        <h1>牛晓腾的分身</h1>
+        <p id="state" role="status">准备开始语音通话</p>
+      </div>
+    </header>
+
+    <section class="conversation" aria-live="polite">
+      <div class="line">
+        <span>你</span>
+        <p id="transcript">等待通话开始</p>
+      </div>
+      <div class="line">
+        <span>助手</span>
+        <p id="reply">通话中会在这里显示当前状态</p>
+      </div>
+    </section>
+
+    <p id="error" role="alert"></p>
+    <div class="controls">
+      <button id="stop" class="icon-button secondary" disabled title="停止播报" aria-label="停止播报">■</button>
+      <button id="toggle" class="call-button" aria-label="开始语音通话">
+        <svg class="mic-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <path d="M12 19v3"></path>
+        </svg>
+      </button>
+      <button id="close" class="icon-button secondary" title="关闭页面" aria-label="关闭页面">×</button>
+    </div>
+    <p class="timer" id="timer">00:00</p>
+  </main>
+  <script type="module" src="/assets/call.mjs"></script>
+</body>
+</html>

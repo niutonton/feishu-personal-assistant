@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+
+: "${FEISHU_AGENT_HOME:?FEISHU_AGENT_HOME is required}"
+: "${BYTEDCLI_REAL_BIN:?BYTEDCLI_REAL_BIN is required}"
+
+export HOME="$FEISHU_AGENT_HOME"
+exec "$BYTEDCLI_REAL_BIN" "$@"

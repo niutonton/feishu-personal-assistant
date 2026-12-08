@@ -1,0 +1,11 @@
+- insert:
+    - id: voice-extension
+      name: ../src/plugin.mjs
+      config:
+        workspace: /Users/bytedance/Documents/Codex/2026-09-21/deepseek-harness-setup/work/test-workspace
+        maxSessions: 8
+        maxRequests: 256
+        maxTextChars: 16000
+        providerConfig: /Users/bytedance/Documents/Codex/2026-09-21/deepseek-harness-setup/work/voice-provider.local.json
+        dialogueProvider: deepseek-official
+        dialogueModel: deepseek-flash

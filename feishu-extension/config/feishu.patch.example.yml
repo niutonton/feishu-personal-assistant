@@ -1,0 +1,32 @@
+# Copy to feishu.patch.yml and replace every /absolute/path/to/project path.
+# Set the owner/chat identifiers for your own deployment.
+- insert:
+    - id: feishu-extension
+      name: ../src/plugin.mjs
+      config:
+        workspace: /absolute/path/to/project/work/test-workspace
+        credentialsPath: /absolute/path/to/project/work/feishu-bot.local.json
+        statePath: /absolute/path/to/project/work/feishu-bot-state.local.json
+        voiceProviderConfig: /absolute/path/to/project/work/voice-provider.local.json
+        userCliConfigDir: /absolute/path/to/project/work/lark-cli-runtime
+        userCliProfile: your-profile
+        allowedOpenIds: []
+        agentPreset: feishu
+        agentProvider: deepseek-official
+        agentModel: deepseek-flash
+        agentReasoningEffort: low
+        fastAckEnabled: true
+        nativeVoiceEnabled: true
+        nativeMeetingsEnabled: true
+        workbenchBaseUrl: http://127.0.0.1:3082
+        ackProvider: deepseek-official
+        ackModel: deepseek-flash
+        maxTextChars: 16000
+        maxReplyChars: 3000
+        maxRecentMessages: 1000
+        maxGroupContextMessages: 20
+        maxGroupContextChars: 12000
+        responseTimeoutMs: 900000
+        maxAudioBytes: 10485760
+        maxAudioDurationMs: 300000
+        maxVoiceReplyChars: 1500

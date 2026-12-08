@@ -1,0 +1,140 @@
+#!/bin/bash
+set -uo pipefail
+
+REAL_BIN="${LARK_CLI_REAL_BIN:-/Users/bytedance/.trae-cn/plugins/trae-remote-official/lark/1.0.5/bin/lark-cli}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ENV_FILE="$ROOT/.dbg/feishu-doc-stale-overwrite.env"
+DEBUG_SERVER_URL="http://127.0.0.1:7777/event"
+DEBUG_SESSION_ID="feishu-doc-stale-overwrite"
+DEBUG_RUN_ID="${DEBUG_RUN_ID:-post-fix}"
+
+if [[ -f "$ENV_FILE" ]]; then
+  source "$ENV_FILE"
+fi
+
+is_docs_update=0
+operation=""
+revision=""
+identity="default"
+doc=""
+content_source="none"
+previous=""
+docs_seen=0
+help_requested=0
+for argument in "$@"; do
+  key=""
+  value=""
+  if [[ -n "$previous" ]]; then
+    key="$previous"
+    value="$argument"
+    previous=""
+  else
+    case "$argument" in
+      --*=*) key="${argument%%=*}"; value="${argument#*=}" ;;
+      --command|--revision-id|--as|--doc|--content|--profile|--block-id|--start-block-id|--end-block-id|--src-block-ids|--doc-format|--pattern|--reference-map|--jq|-q)
+        previous="$argument"; continue ;;
+      --help|-h) help_requested=1; continue ;;
+      docs) docs_seen=1; continue ;;
+      +update) if [[ "$docs_seen" == "1" ]]; then is_docs_update=1; fi; continue ;;
+      --) break ;;
+      *) continue ;;
+    esac
+  fi
+  case "$key" in
+    --command) operation="$value" ;;
+    --revision-id) revision="$value" ;;
+    --as) identity="$value" ;;
+    --doc) doc="$value" ;;
+    --content)
+    case "$value" in
+      -) content_source="stdin" ;;
+      @*) content_source="file" ;;
+      *) content_source="inline" ;;
+    esac
+    ;;
+  esac
+done
+if [[ "$help_requested" == "1" ]]; then
+  exec "$REAL_BIN" "$@"
+fi
+
+report_event() {
+  local phase="$1"
+  local exit_code="${2:-}"
+  local doc_hash=""
+  if [[ -n "$doc" ]]; then
+    doc_hash="$(printf '%s' "$doc" | shasum -a 256 | cut -c1-12)"
+  fi
+  local body
+  body="$(node -e '
+    const [sessionId, runId, phase, operation, revision, identity, docHash, contentSource, exitCode, fixture] = process.argv.slice(1);
+    process.stdout.write(JSON.stringify({
+      sessionId,
+      runId,
+      hypothesisId: "A,B,D,E",
+      location: "agent-bin/lark-cli",
+      msg: `[DEBUG] lark docs update ${phase}`,
+      data: {
+        operation: operation || null,
+        revisionProvided: revision !== "",
+        revision: revision || null,
+        identity,
+        docHash: docHash || null,
+        contentSource,
+        exitCode: exitCode === "" ? null : Number(exitCode),
+        fixture: fixture === "1"
+      },
+      ts: Date.now()
+    }));
+  ' "$DEBUG_SESSION_ID" "$DEBUG_RUN_ID" "$phase" "$operation" "$revision" "$identity" "$doc_hash" "$content_source" "$exit_code" "${DEBUG_FIXTURE:-0}")"
+  curl --silent --show-error --max-time 1 -X POST "$DEBUG_SERVER_URL" \
+    -H 'Content-Type: application/json' --data-binary "$body" >/dev/null 2>&1 || true
+}
+
+if [[ "$is_docs_update" == "1" ]]; then
+  # #region debug-point A,B,D,E:docs-update-invocation
+  report_event "start"
+  # #endregion
+fi
+
+deny_update() {
+  local reason="$1"
+  # #region debug-point A,B,D:docs-update-blocked
+  report_event "blocked" "64"
+  # #endregion
+  printf '%s\n' "{\"ok\":false,\"error\":{\"type\":\"conflict_protection\",\"message\":\"$reason\"}}" >&2
+  exit 64
+}
+
+if [[ "$is_docs_update" == "1" ]]; then
+  case "$operation" in
+    overwrite)
+      if [[ "${LARK_DOC_ALLOW_OVERWRITE:-0}" != "1" ]]; then
+        deny_update "Whole-document overwrite is disabled because it can erase edits made in Feishu. Fetch the latest document and use a targeted str_replace or block_* update. Only an explicit user request to rebuild the entire document may set LARK_DOC_ALLOW_OVERWRITE=1."
+      fi
+      if [[ ! "$revision" =~ ^[0-9]+$ ]]; then
+        deny_update "Whole-document overwrite requires an explicit --revision-id obtained from an immediately preceding full fetch."
+      fi
+      ;;
+    str_replace|block_replace|block_delete|block_move_after)
+      if [[ ! "$revision" =~ ^[0-9]+$ ]]; then
+        deny_update "Destructive document updates require an explicit --revision-id obtained from an immediately preceding fetch. Refetch and reapply the smallest targeted change."
+      fi
+      ;;
+    append|block_insert_after|block_copy_insert_after) ;;
+    *)
+      deny_update "Unknown document update operation. Use a documented targeted operation with an explicit revision."
+      ;;
+  esac
+fi
+
+"$REAL_BIN" "$@"
+status=$?
+
+if [[ "$is_docs_update" == "1" ]]; then
+  # #region debug-point E:docs-update-result
+  report_event "end" "$status"
+  # #endregion
+fi
+
+exit "$status"
